@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <title>Bad Apple!</title>
+        <style>
+            /*基本样式*/
+            body {
+                background-color: #8aa345;
+                height: 100vh;
+            }
+            .page{
+              display: none;
+              padding: 50px;
+              min-height: 100vh;
+              width: 100%;
+              box-sizing: border-box;
+            }
+              .page.active {
+                display: flex;
+                flex-direction: column;
+                justify-content: right;
+                align-items: center;
+              }
+
+              /* 页面布局 */
+            .container {
+                display: flex;
+                width: 90%;
+                height: 80vh;
+                overflow: hidden;
+            }
+
+            /* 左侧背包区域 */
+            .backpack {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+                padding: 10px;
+                background-color: transparent;
+            }
+        </style>
+    </head>
+    <body>
+    <!-- 第一个界面 -->
+    <div id="page1" class="page active">
+        <h1>Create Your Own Figure</h1>
+        <div class="container">
+            <div class="backpack">
+                <div class="button-bar">
+                  
+                </div>
+            </div>
+                <canvas id="c2d" class="c2d" width="1000" height="500"></canvas>
+                <script type="importmap">
+                    {
+                        "imports":{
+                            "three":"./three.js-master/build/three.module.js"
+                        }
+                    }
+                </script>
+                <script type="module">
+                    import * as THREE from './three.js-master/build/three.module.js';
+                    import { OBJLoader } from './three.js-master/examples/jsm/loaders/OBJLoader.js'
+                    import { MTLLoader } from './three.js-master/examples/jsm/loaders/MTLLoader.js'
+                    
+                    //canvas and renderer,CAN NOT BE INSIDE OF {}
+                    const canvas = document.querySelector('#c2d')
+                    const renderer = new THREE.WebGLRenderer({ canvas })
+                    
+                    //Camera,CAN NOT BE INSIDE OF {}                    
+                    const fov = 40 // 视野范围
+                    const aspect = 2 // 相机默认值 画布的宽高比
+                    const near = 0.1 // 近平面
+                    const far = 1000 //                     
+                    const camera = new THREE.PerspectiveCamera(fov, aspect, near, far)
+                    camera.position.set(-400, 400, -400)
+                    camera.lookAt(0,0,0)
+                    
+                    //scene,CAN NOT BE INSIDE OF {}                    
+                    const scene = new THREE.Scene()
+                    scene.background = new THREE.Color('black')
+                    
+                    //Load obj
+                    {
+                    const objLoader = new OBJLoader()
+                    objLoader.load('./apple_macintosh_1984.obj',(root) =>{
+                        scene.add(root)
+                    })
+                    }
+
+                    // 半球光
+                    
+                    const skyColor = 0xb1e1ff // 蓝色
+                    const groundColor = 0xffffff // 白色
+                    const intensity = 1
+                    const light = new THREE.HemisphereLight(skyColor, groundColor, intensity)
+                    scene.add(light)
+                    
+                    // 方向光
+                    {                
+                    const color = 0xffffff
+                    const intensity = 1
+                    const light = new THREE.DirectionalLight(color, intensity)
+                    light.position.set(0, 10, 0)
+                    light.target.position.set(0, -10, 0)
+                    scene.add(light)
+                    scene.add(light.target)
+                    }
+
+                    // 渲染
+                    function render() {
+                    renderer.render(scene, camera)
+                    requestAnimationFrame(render)
+                    }
+
+                    requestAnimationFrame(render)
+                </script>
+
+        </div>
+    </div>
+
+  </body>
+</html>

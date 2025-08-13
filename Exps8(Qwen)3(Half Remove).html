@@ -1,0 +1,290 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dressing Xiao Bu Online Games</title>
+    <style>
+        /* 基本样式 */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f9;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background-image: url('https://plus.unsplash.com/premium_photo-1677556743433-8ace1c020781?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxmZWF0dXJlZC1waG90b3MtZmVlZHwyfHx8ZW58MHx8fHx8.jpg');
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-position: center;
+        }
+
+        .page {
+            display: none;
+            padding: 50px;
+            min-height: 100vh;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+            .page.active {
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+            }
+        /* 页面布局 */
+        .container {
+            display: flex;
+            width: 90%;
+            height: 80vh;
+            overflow: hidden;
+        }
+        /* 左侧背包区域 */
+        .backpack {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 10px;
+            background-color: transparent;
+        }
+        /* 按钮栏 */
+        .button-bar {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 10px;
+        }
+
+            .button-bar button {
+                padding: 10px 20px;
+                font-size: 30px;
+                border: none;
+                border-radius: 5px;
+                cursor: pointer;
+                background-color: transparent;
+                color: white;
+            }
+        /* 装扮栏 */
+        .costume-bar {
+            flex: 1;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            overflow-y: auto;
+        }
+
+            .costume-bar img {
+                width: 100%;
+                height: auto;
+                border: none;
+                border-radius: 0px;
+                cursor: pointer;
+                transition: none;
+            }
+
+                .costume-bar img:hover {
+                    transform: scale(1.1);
+                }
+        /* 角色展示区域 */
+        .character-container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+            .character-container img {
+                position: absolute;
+                top: 60%; /* 向下偏移 */
+                left: 50%;
+                transform: translate(-50%, -30%);
+                max-width: 80%;
+                max-height: 80%;
+                border: none;
+            }
+        /* 默认角色图片 */
+        .character-base {
+            z-index: 1; /* 基础角色图片在底层 */
+        }
+
+        /* 表情图片 */
+        .character-expression {
+            z-index: 2; /* 表情图片在中间层 */
+        }
+
+        /* 装扮图片 */
+        .costume-Tshirts {
+            z-index: 3; /* 衣服 */
+        }
+
+        .costume-skirts {
+            z-index: 4; /* 裙子 */
+        }
+
+        .costume-shoes {
+            z-index: 5; /* 鞋子 */
+        }
+
+        .costume-socks {
+            z-index: 6; /* 袜子 */
+        }
+
+        .costume-suits {
+            z-index: 7; /* 套装 */
+        }
+    </style>
+</head>
+<body>
+    <!-- 第一个界面 -->
+    <div id="page1" class="page active">
+        <h1>Dressing Xiao Bu</h1>
+        <div class="button-container">
+            <button onclick="switchPage('page2')">START</button>
+            <button onclick="switchPage('page3')">ABOUT</button>
+        </div>
+    </div>
+
+    <!-- 第二个界面 -->
+    <div id="page2" class="page">
+        <h1>Dressing</h1>
+        <div class="button-container">
+            <button onclick="switchPage('page1')">HOME</button>
+        </div>
+        <!-- 容器 -->
+        <div class="container">
+            <!-- 左侧背包 -->
+            <div class="backpack">
+                <!-- 按钮栏 -->
+                <div class="button-bar">
+                    <button onclick="switchCategory('Tshirts')">👕</button>
+                    <button onclick="switchCategory('skirts')">🩳</button>
+                    <button onclick="switchCategory('shoes')">👠</button>
+                    <button onclick="switchCategory('socks')">🧦</button>
+                    <button onclick="switchCategory('suits')">👗</button>
+                    <button onclick="switchCategory('expressions')">😄</button>
+                </div>
+                <!-- 装扮栏 -->
+                <div id="costume-bar" class="costume-bar">
+                    <!-- 默认显示衣服类别的装扮 -->
+                    <img src="SJ listening.png" alt="衣服1">
+                    <img src="Rei.jpg" alt="衣服2">
+                </div>
+            </div>
+            <!-- 右侧角色展示 -->
+            <div class="character-container">
+                <!-- 默认角色图片 -->
+                <img id="character-base" class="character-base" src="Q hirubi.jpg" alt="角色形象">
+                <!-- 动态添加的装扮图片和表情图片将出现在这里 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 第三个界面 -->
+    <div id="page3" class="page">
+        <h1>About</h1>
+        <div class="button-container">
+            <button onclick="switchPage('page1')">HOME</button>
+        </div>
+    </div>
+
+    <script>
+        // 装扮数据：每种类别对应的图片列表
+        const costumes = {
+            Tshirts: ['SJ listening.png', 'Rei.jpg', { src: 'remove icon.png', removeIcon: 'Nyan.jpg' }], // 添加透明图片和删除图标
+            skirts: ['Pcss.jpg', 'Jojo.jpg', { src: 'remove icon.png', removeIcon: 'Nyan.jpg' }],
+            shoes: ['plush Madoka.jpg', 'plush Rei.png', { src: 'remove icon.png', removeIcon: 'Nyan.jpg' }],
+            socks: ['pixel hirubi.jpg', 'izumi.jpg', { src: 'remove icon.png', removeIcon: 'Nyan.jpg' }],
+            suits: ['suzumiya.jpg', 'Shikanoko.png', { src: 'remove icon.png', removeIcon: 'Nyan.jpg' }],
+            expressions: ['U1.png', 'Relaxed Kowaru.png', { src: 'remove icon.png', removeIcon: 'Nyan.jpg' }] // 表情图片
+        };
+
+        // 默认类别
+        let currentCategory = 'Tshirts';
+
+        // 切换类别
+        function switchCategory(category) {
+            currentCategory = category;
+
+            // 获取装扮栏容器
+            const costumeBar = document.getElementById('costume-bar');
+            costumeBar.innerHTML = ''; // 清空当前内容
+
+            // 动态生成新类别的装扮图片
+            costumes[category].forEach(image => {
+                const imgElement = document.createElement('img');
+                imgElement.src = image;
+                imgElement.alt = category;
+                imgElement.dataset.type = category; // 添加数据属性
+                imgElement.onclick = () => applyCostumeOrExpression(image, category); // 点击图片时应用装扮或表情
+                costumeBar.appendChild(imgElement);
+            });
+        }
+
+        // 初始化默认类别
+        switchCategory(currentCategory);
+
+        // 应用装扮或表情
+        function applyCostumeOrExpression(imageSrc, category) {
+            const characterContainer = document.querySelector('.character-container');
+
+            if (category === 'expressions') {
+                // 处理表情图片
+                applyExpression(imageSrc);
+            } else {
+                // 处理装扮图片
+                applyCostume(imageSrc, category);
+            }
+        }
+
+        // 应用表情
+        function applyExpression(imageSrc) {
+            // 移除现有的表情图片
+            const existingExpression = document.querySelector('.character-expression');
+            if (existingExpression) {
+                characterContainer.removeChild(existingExpression);
+            }
+
+            // 创建新的表情图片
+            const expressionImage = document.createElement('img');
+            expressionImage.src = imageSrc;
+            expressionImage.alt = '角色表情';
+            expressionImage.classList.add('character-expression'); // 添加样式类
+            characterContainer.appendChild(expressionImage); // 插入到角色容器中
+        }
+
+        // 应用装扮
+        function applyCostume(imageSrc, category) {
+            // 获取角色容器
+            const characterContainer = document.querySelector('.character-container');
+
+            // 移除现有同类型的装扮图片
+            const existingCostume = document.querySelector(`.costume-${category}`);
+            if (existingCostume) {
+                characterContainer.removeChild(existingCostume);
+            }
+
+            // 创建新的装扮图片
+            const costumeImage = document.createElement('img');
+            costumeImage.src = imageSrc;
+            costumeImage.alt = '角色装扮';
+            costumeImage.classList.add(`costume-${category}`); // 根据类别添加特定类名
+            characterContainer.appendChild(costumeImage); // 插入到角色容器中
+        }
+
+        // JavaScript函数：用于切换界面
+        function switchPage(pageId) {
+            const pages = document.querySelectorAll('.page');
+            pages.forEach(page => page.classList.remove('active'));
+
+            const targetPage = document.getElementById(pageId);
+            if (targetPage) {
+                targetPage.classList.add('active');
+            }
+        }
+    </script>
+</body>
+</html>
